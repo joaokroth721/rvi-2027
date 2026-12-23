@@ -93,10 +93,11 @@ async function telaEquipe() {
   document.body.classList.add('na-equipe');
   app.innerHTML = `<div id="demo"></div><header class="topo vi-fundo-noite" data-theme="escuro"></header>
     <main class="palco"><section class="mapa-area" aria-label="Mapa"><div class="mapa-caixa"></div>
-      <div class="mapa-pe"><p class="nota" id="mapa-legenda"></p><button class="ver-ilha" data-a="ilha">Ver ilha inteira</button></div></section>
+      <button class="ver-ilha" data-a="ilha"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6M6.5 10h7"/></svg>Afastar</button>
+      <div class="mapa-pe"><p class="nota" id="mapa-legenda"></p></div></section>
       <section class="painel" id="painel" aria-label="Detalhes"></section></main>
     <nav class="vi-nav" aria-label="Seções"></nav>`;
-  S.mapa = await criarMapa($('.mapa-caixa'), (n) => escolher(n));
+  S.mapa = await criarMapa($('.mapa-caixa'), (n) => (n ? escolher(n) : ACOES.ilha()));
   desenhar();
   if (!DEMO) {
     setInterval(sincronizar, 4000);
@@ -182,7 +183,7 @@ function desenhar() {
   const abertos = emEscala && eq.lider && eq.fase === 'decisao' ? TRECHOS.map((t) => t.n).filter((n) => !escala()[n]) : [];
   S.mapa.atualizar({ sel: S.sel, destaque, abertos });
   const dono = quem === eq.eu ? 'seus trechos' : `trechos de ${nomeDe(quem)}`;
-  $('#mapa-legenda').innerHTML = (destaque.length ? `<span class="amostra amostra--ouro"></span>${esc(dono)} ` : '')
+  $('#mapa-legenda').innerHTML = S.sel ? 'Toque de novo no trecho para ver a ilha inteira.' : (destaque.length ? `<span class="amostra amostra--ouro"></span>${esc(dono)} ` : '')
     + (abertos.length ? '<span class="amostra amostra--aberto"></span>sem corredor ' : '')
     + (!destaque.length && !abertos.length ? 'Toque em um trecho para ver os detalhes.' : '');
   $('.ver-ilha').hidden = !S.sel;
@@ -337,7 +338,7 @@ const ACOES = {
   aba: (v) => { S.aba = v; S.sel = null; S.atleta = null; desenhar(); $('#painel').scrollTop = 0; scrollTo({ top: 0 }); },
   trecho: (v) => escolher(+v),
   fecharTrecho: () => { S.sel = null; desenhar(); },
-  ilha: () => { S.sel = null; desenhar(); },
+  ilha: () => { S.sel = null; desenhar(); if (innerWidth < 900) scrollTo({ top: 0 }); else $('#painel').scrollTop = 0; },
   atleta: (v) => { S.atleta = S.atleta === v ? null : v; desenhar(); },
   interesse: (v) => agir({ tipo: 'interesse', trecho: S.sel, nivel: meu(S.sel) === +v ? 0 : +v }),
   fase: (v) => agir({ tipo: 'fase', fase: v }, v === 'decisao' ? 'Escolhas encerradas.' : 'Escolhas reabertas.'),

@@ -48,12 +48,14 @@ html:has(.com-trecho){scroll-padding-top:calc(36dvh + 54px)}
 .topo div{flex:1;min-width:0}
 .topo h1{overflow-wrap:anywhere}
 .topo .vi-botao{background:none;padding-inline:var(--espaco-3);font-size:14px}
-.mapa-area{z-index:2;background:var(--mapa-agua);border-bottom:2px solid var(--borda-forte)}
+.mapa-area{position:relative;z-index:2;background:var(--mapa-agua);border-bottom:2px solid var(--borda-forte)}
 .mapa-caixa{height:50dvh}
 .com-trecho .mapa-area{position:sticky;top:0}
 .com-trecho .mapa-caixa{height:36dvh}
 .mapa-pe{display:flex;justify-content:space-between;align-items:center;gap:var(--espaco-3);padding:0 var(--espaco-4);min-height:44px}
-.ver-ilha{min-height:44px;margin-left:auto;padding:0;background:none;border:0;font-weight:600;font-size:14px;text-decoration:underline;text-underline-offset:4px}
+.ver-ilha{position:absolute;top:var(--espaco-3);right:var(--espaco-3);display:flex;align-items:center;gap:var(--espaco-2);min-height:48px;padding:0 var(--espaco-4);background:var(--fundo);border:2px solid var(--borda-forte);font-weight:600}
+.ver-ilha:hover{background:var(--superficie-alt)}
+.ver-ilha svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2}
 .amostra{display:inline-block;width:24px;height:6px;margin-right:6px;vertical-align:middle}
 .amostra--ouro{background:var(--ouro-500)}
 .amostra--aberto{background:var(--erro);margin-left:var(--espaco-2)}
@@ -69,6 +71,8 @@ html:has(.com-trecho){scroll-padding-top:calc(36dvh + 54px)}
 .mapa .barco{stroke-dasharray:9 9;stroke-linecap:butt}
 .mapa .alvo{stroke:transparent;stroke-width:28px;pointer-events:stroke}
 .trecho{cursor:pointer;outline:none}
+.com-foco{cursor:zoom-out}
+.trecho.atual{cursor:zoom-out}
 .trecho:hover .linha,.trecho:focus-visible .linha{stroke-width:9px}
 .trecho:focus-visible .linha{stroke:var(--foco)}
 .trecho.aberto .linha{stroke:var(--erro)}
@@ -160,7 +164,7 @@ dialog::backdrop{background:rgb(35 34 24/.6)}
   .na-equipe #app{height:100%;display:grid;grid-template:auto auto auto minmax(0,1fr)/minmax(0,1fr) minmax(440px,520px)}
   #demo,.topo{grid-column:1/-1}
   .palco{display:contents}
-  .mapa-area,.com-trecho .mapa-area{grid-area:3/1/5/2;position:static;display:grid;grid-template-rows:minmax(0,1fr) auto;border:0;border-right:2px solid var(--borda-forte)}
+  .mapa-area,.com-trecho .mapa-area{grid-area:3/1/5/2;position:relative;display:grid;grid-template-rows:minmax(0,1fr) auto;border:0;border-right:2px solid var(--borda-forte)}
   .mapa-caixa,.com-trecho .mapa-caixa{height:auto;min-height:0}
   .vi-nav{position:static;grid-area:3/2;border-top:0;border-bottom:2px solid var(--borda-forte)}
   .painel{grid-area:4/2;overflow-y:auto;min-height:0}

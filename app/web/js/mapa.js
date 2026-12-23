@@ -9,6 +9,7 @@ const el = (nome, attrs = {}, pai) => {
   return e;
 };
 
+/** aoEscolher(n) recebe o trecho tocado, ou null quando o toque pede para afastar. */
 export async function criarMapa(caixa, aoEscolher) {
   const svg = el('svg', { role: 'group', 'aria-label': 'Mapa do percurso com 19 trechos', class: 'mapa' });
   const fundo = el('g', { 'aria-hidden': 'true' }, svg);
@@ -62,13 +63,16 @@ export async function criarMapa(caixa, aoEscolher) {
     return [b.x + b.width / 2 - lado / 2, b.y + b.height / 2 - lado / 2, lado, lado];
   };
 
-  svg.addEventListener('click', (e) => {
-    const g = e.target.closest('.trecho');
-    if (g) aoEscolher(Number(g.dataset.n));
-  });
+  // Tocar de novo no trecho em foco, ou fora de qualquer trecho, volta para a ilha inteira.
+  const tocar = (g) => {
+    const n = g ? Number(g.dataset.n) : null;
+    if (n !== selecionado) aoEscolher(n);
+    else if (n) aoEscolher(null);
+  };
+  svg.addEventListener('click', (e) => tocar(e.target.closest('.trecho')));
   svg.addEventListener('keydown', (e) => {
     const g = e.target.closest('.trecho');
-    if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); aoEscolher(Number(g.dataset.n)); }
+    if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); tocar(g); }
   });
   new ResizeObserver(() => desenhar(caixaVista)).observe(svg);
   desenhar(caixaVista);
@@ -86,6 +90,7 @@ export async function criarMapa(caixa, aoEscolher) {
       grupos.forEach((g, i) => {
         g.classList.toggle('destaque', destaque.includes(i + 1));
         g.classList.toggle('aberto', abertos.includes(i + 1));
+        g.classList.toggle('atual', sel === i + 1);
         g.setAttribute('aria-pressed', String(sel === i + 1));
       });
       marcas.forEach((g, i) => g.classList.toggle('ponta', !!sel && (i + 1 === sel || i + 1 === (sel % 19) + 1)));

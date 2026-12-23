@@ -1,0 +1,13 @@
+{
+  // Publicação no Cloudflare. Passo a passo em app/README.md.
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "volta-a-ilha",
+  "main": "app/cloudflare.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "build": { "command": "node app/montar.js" },
+  "assets": { "directory": "app/publico" },
+  "durable_objects": { "bindings": [{ "name": "EQUIPES", "class_name": "Equipes" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Equipes"] }],
+  "observability": { "enabled": true }
+}

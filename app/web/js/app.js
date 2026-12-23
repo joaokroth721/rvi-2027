@@ -117,17 +117,33 @@ async function sincronizar() {
     if (e.status === 401) { acessos.esquecer(S.eq.id); location.replace('./'); }
   }
 }
-async function agir(acao, ok) {
-  if (S.ocupado) return false;
+// Ações seguidas entram em fila: nada se perde quando a rede demora.
+let fila = Promise.resolve(), naFila = 0;
+function agir(acao, ok) {
+  naFila++;
   S.ocupado = true;
-  try {
-    S.eq = await S.api.acao(acao);
-    if (ok) recado(ok);
-    return true;
-  } catch (e) {
-    recado(e.message, true);
-    return false;
-  } finally { S.ocupado = false; desenhar(); }
+  const feita = fila.then(async () => {
+    try {
+      S.eq = await S.api.acao(acao);
+      if (ok) recado(ok);
+      return true;
+    } catch (e) {
+      recado(e.message, true);
+      return false;
+    } finally {
+      S.ocupado = --naFila > 0;
+      desenharQuandoLivre();
+    }
+  });
+  fila = feita;
+  return feita;
+}
+let espera;
+function desenharQuandoLivre() {
+  clearTimeout(espera);
+  if (S.ocupado) return; // a última ação da fila redesenha
+  if (interagindo()) espera = setTimeout(desenharQuandoLivre, 150);
+  else desenhar();
 }
 function escolher(n) {
   S.sel = n;

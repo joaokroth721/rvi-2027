@@ -37,9 +37,11 @@ const confirmar = (titulo, texto, botao, dados) => abrir(titulo, `<p>${esc(texto
 const campo = (nome, rotulo, extra, ajuda = '') => `<label class="campo"><span class="rotulo">${rotulo}</span><input name="${nome}" ${extra}>${ajuda ? `<small class="nota">${ajuda}</small>` : ''}</label>`;
 const selCategoria = (v = 'part-a') => `<label class="campo"><span class="rotulo">Categoria</span><select name="categoria">
   ${CATEGORIAS.map((c) => `<option value="${c.id}"${c.id === v ? ' selected' : ''}>${c.nome} (${c.min === c.max ? c.min : `${c.min} a ${c.max}`} atletas)</option>`).join('')}</select></label>`;
-const camposAtleta = (m = {}) => campo('nome', 'Seu nome', `required maxlength="40" autocomplete="name" value="${esc(m.nome ?? '')}"`)
+const campoNome = (nome = '') => campo('nome', 'Seu nome', `required maxlength="40" autocomplete="name" value="${esc(nome)}"`);
+// Ritmo e máximo de trechos ficam só em “Seus dados”, para entrar na equipe pedir apenas o nome.
+const camposAtleta = (m) => campoNome(m.nome)
   + `<div class="dupla">${campo('ritmo', 'Ritmo no plano, min/km (opcional)', `inputmode="numeric" placeholder="5:30" pattern="\\d{1,2}:[0-5]\\d" title="Use minutos e segundos, como 5:30" value="${m.ritmo ? relogio(m.ritmo) : ''}"`, 'Em 5 km, como na inscrição.')}
-    ${campo('maxTrechos', 'Máximo de trechos', `type="number" min="1" max="19" required value="${m.maxTrechos ?? 2}"`, 'Quantos você aceita correr.')}</div>`;
+    ${campo('maxTrechos', 'Máximo de trechos', `type="number" min="1" max="19" required value="${m.maxTrechos}"`, 'Quantos você aceita correr.')}</div>`;
 function lerAtleta(f) {
   const r = f.ritmo.value.trim().match(/^(\d{1,2}):([0-5]\d)$/);
   return { nome: f.nome.value, ritmo: r ? r[1] * 60 + +r[2] : null, maxTrechos: Number(f.maxTrechos.value) };
@@ -63,7 +65,7 @@ function telaInicio(aviso) {
     ${minhas.length ? `<nav class="minhas" aria-label="Suas equipes">${minhas.map(([id, a]) => `<a class="vi-botao" href="?equipe=${esc(id)}">Abrir ${esc(a.nome ?? 'equipe')}</a>`).join('')}</nav>` : ''}
     <form class="cartao" data-f="criar">
       <p>Crie a equipe, chame os atletas por link e decidam quem corre cada um dos 19 trechos.</p>
-      ${campo('equipe', 'Nome da equipe', 'required maxlength="60"')}${selCategoria()}${camposAtleta()}
+      ${campo('equipe', 'Nome da equipe', 'required maxlength="60"')}${selCategoria()}${campoNome()}
       <button class="vi-botao">Criar equipe</button>
       <p class="nota">Quem cria é o líder: convida, decide as disputas e aprova a escalação. Recebeu um convite? Abra o link que o líder enviou.</p>
     </form>`);
@@ -75,7 +77,7 @@ async function telaConvite(codigo) {
   capa(`<h1 class="manchete vi-texto-ouro">${esc(c.nome)}</h1>
     <form class="cartao" data-f="entrar" data-codigo="${esc(codigo)}" data-equipe="${esc(c.nome)}">
       <p>${esc(c.lider)} convidou você para a equipe. Categoria ${esc(categoria(c.categoria).nome)}, ${plural(c.membros, 'atleta', 'atletas')} até agora.</p>
-      ${camposAtleta()}
+      ${campoNome()}
       <button class="vi-botao">Entrar na equipe</button>
     </form>`);
 }
@@ -390,11 +392,11 @@ document.addEventListener('submit', async (e) => {
   botao.disabled = true;
   try {
     if (f.dataset.f === 'criar') {
-      const r = await criar({ nome: f.equipe.value, categoria: f.categoria.value, lider: lerAtleta(f) });
+      const r = await criar({ nome: f.equipe.value, categoria: f.categoria.value, lider: { nome: f.nome.value } });
       acessos.guardar(r.id, { token: r.token, nome: f.equipe.value });
       location.assign(`?equipe=${r.id}`);
     } else if (f.dataset.f === 'entrar') {
-      const r = await aceitarConvite(f.dataset.codigo, lerAtleta(f));
+      const r = await aceitarConvite(f.dataset.codigo, { nome: f.nome.value });
       acessos.guardar(r.id, { token: r.token, nome: f.dataset.equipe });
       location.replace(`?equipe=${r.id}`);
     } else if (f.dataset.f === 'perfil') {

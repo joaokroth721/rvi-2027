@@ -14,7 +14,7 @@ Abra `http://localhost:3000`. Para experimentar com uma equipe fictícia, abra `
 
 ## Como a equipe decide
 
-1. **Convite.** O líder cria a equipe e envia o link. Quem abre informa o nome, o ritmo (opcional) e quantos trechos aceita correr.
+1. **Convite.** O líder cria a equipe e envia o link. Quem abre informa só o nome. Em “Seus dados”, cada um pode informar o ritmo e mudar o máximo de trechos que aceita correr (começa em 2).
 2. **Escolhas.** Cada atleta marca uma 1ª, uma 2ª e uma 3ª opção, “Topo correr” em quantos trechos quiser e “Não quero correr” onde prefere ficar de fora. Todos veem quem quer o quê. Há **disputa** quando duas ou mais pessoas têm o mesmo trecho entre a 1ª e a 3ª opção.
 3. **Decisão.** O líder encerra as escolhas e gera uma sugestão. Ele pode trocar qualquer trecho, e só ele vê o rascunho.
 4. **Aprovação.** A escalação só vale quando o líder aprova, com os 19 trechos definidos. Ele pode mudar depois, mas a equipe continua vendo a última versão aprovada até ele aprovar outra.

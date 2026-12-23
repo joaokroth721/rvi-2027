@@ -1,0 +1,53 @@
+/* Volta à Ilha 2027: componentes. Carregar depois de tokens.css */
+*{box-sizing:border-box}
+.vi{font-family:var(--font-texto);color:var(--texto);background:var(--fundo)}
+.vi-fundo-noite{background:linear-gradient(100deg,#70654c 0%,#443e29 28%,#302f22 50%,var(--noite) 72%);color:var(--espuma)}
+.vi-texto-ouro{color:var(--ouro-300);background:linear-gradient(100deg,var(--ouro-100),var(--ouro-300) 40%,#ab873c 75%,var(--ouro-500));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.vi-caixa-alta{text-transform:uppercase}
+
+.vi-capa{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:var(--espaco-8);padding:var(--espaco-16) var(--espaco-6)}
+.vi-capa>svg{position:absolute;inset:0;width:100%;height:100%}
+.vi-capa>:not(svg){position:relative}
+.vi-capa h1{margin:0;text-transform:uppercase}
+
+.vi-posto{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;flex:none;border-radius:var(--raio-total);border:3px solid var(--tinta);background:var(--branco);color:var(--tinta);font:700 15px/1 var(--font-texto);font-variant-numeric:tabular-nums}
+.vi-posto--atual{background:var(--ouro-300);outline:3px solid var(--foco);outline-offset:2px}
+.vi-posto--feito{background:var(--tinta);color:var(--ouro-300);border-color:var(--ouro-300)}
+.vi-icone{display:inline-block;width:28px;height:28px;flex:none}
+.vi-icone svg,.vi-icone img{display:block;width:100%;height:100%}
+
+.vi-rota{display:block;width:100%;height:12px;overflow:visible}
+.vi-rota line{stroke-width:var(--traco-rota);stroke:var(--rota-atleta)}
+.vi-rota--carro line{stroke-width:var(--traco-carro);stroke:var(--rota-carro);stroke-dasharray:12 8}
+
+.vi-aba{display:inline-flex;align-items:center;justify-content:center;min-width:40px;height:40px;padding:0 var(--espaco-2);background:var(--acao);color:var(--sobre-acao);font:400 24px/1 var(--font-display)}
+.vi-moldura{display:flex;flex-direction:column;align-items:flex-start}
+.vi-moldura__mapa{width:100%;border:var(--traco-moldura) solid var(--borda-forte);background:var(--mapa-agua);overflow:hidden}
+.vi-moldura__mapa svg{display:block;width:100%;height:100%}
+.terra{fill:var(--mapa-terra)}.rua{fill:var(--mapa-rua)}.atleta{fill:var(--rota-atleta)}
+.posto-aro{fill:var(--tinta)}.posto-miolo{fill:var(--branco)}.posto-num{fill:var(--tinta)}
+
+.vi-balao{display:flex;gap:var(--espaco-3);align-items:center;padding:var(--espaco-3) var(--espaco-4);background:var(--branco);color:var(--tinta);border:var(--traco-moldura) solid var(--borda-forte);border-radius:var(--raio-3);font:400 16px/24px var(--font-texto)}
+.vi-balao p{margin:0}
+
+.vi-legenda{background:linear-gradient(90deg,var(--ouro-100) 0,var(--ouro-300) 10px,var(--ouro-500) 32px,var(--ouro-500) 78%,var(--ouro-700) 100%);color:var(--branco);padding:var(--espaco-6) var(--espaco-6) var(--espaco-6) var(--espaco-12)}
+.vi-legenda h2{margin:0 0 var(--espaco-4)}
+.vi-legenda ul{list-style:none;margin:0;padding:0;display:grid;gap:var(--espaco-3)}
+.vi-legenda li{display:flex;align-items:center;gap:var(--espaco-3);font:600 14px/20px var(--font-texto)}
+.vi-legenda .vi-rota{width:72px;flex:none}
+.vi-legenda .vi-rota line{stroke:var(--branco)}
+
+.vi-botao{display:inline-flex;align-items:center;justify-content:center;gap:var(--espaco-2);min-height:48px;padding:0 var(--espaco-6);border:var(--traco-moldura) solid var(--acao);border-radius:var(--raio-0);background:var(--acao);color:var(--sobre-acao);font:600 16px/1 var(--font-texto);cursor:pointer}
+.vi-botao--secundario{background:var(--fundo);color:var(--texto);border-color:var(--borda-forte)}
+.vi-botao:hover{text-decoration:underline;text-underline-offset:4px}
+.vi-botao:focus-visible,.vi-nav a:focus-visible{outline:3px solid var(--foco);outline-offset:2px}
+.vi-botao:disabled{background:var(--superficie-alt);color:var(--texto-suave);border-color:var(--borda);cursor:not-allowed;text-decoration:none}
+
+.vi-trecho{display:grid;grid-template-columns:auto 1fr;gap:0 var(--espaco-4);background:var(--superficie);border:var(--traco-moldura) solid var(--borda-forte)}
+.vi-trecho__corpo{padding:var(--espaco-3) var(--espaco-4) var(--espaco-4) 0;display:grid;gap:var(--espaco-2)}
+.vi-trecho h3,.vi-trecho p{margin:0}
+.vi-trecho__info{display:flex;align-items:center;gap:var(--espaco-2)}
+
+.vi-nav{display:flex;background:var(--superficie);border-top:var(--traco-moldura) solid var(--borda-forte)}
+.vi-nav a{flex:1;min-height:56px;display:flex;align-items:center;justify-content:center;color:var(--texto-suave);text-decoration:none;font:600 14px/20px var(--font-texto);border-top:4px solid var(--superficie)}
+.vi-nav a[aria-current]{color:var(--texto-acento);border-top-color:var(--texto-acento)}

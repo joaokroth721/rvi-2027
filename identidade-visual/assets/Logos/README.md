@@ -1,0 +1,1 @@
+`logo-ouro`: aberturas e destaque sobre `noite`. `logo-creme`: assinatura menor sobre `noite`. São PNGs com fundo transparente, na resolução do PDF: use o ouro até 339px de largura e o creme até 203px para manter a nitidez em telas 2x. Não há versão para fundo claro; nesse caso, coloque o logo em um bloco `noite`.

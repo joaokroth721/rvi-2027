@@ -1,0 +1,82 @@
+/* Volta à Ilha 2027 — generated from tokens.json */
+@font-face{font-family:"Anton";src:url("fonts/Anton-Regular.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Inter";src:url("fonts/Inter-Variable.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Inter";src:url("fonts/Inter-VariableItalic.woff2") format("woff2");font-weight:100 900;font-style:italic;font-display:swap}
+:root, [data-theme="claro"] {
+  --ouro-100: #ffe4ab;
+  --ouro-300: #cba75c;
+  --ouro-500: #906c21;
+  --ouro-700: #664600;
+  --tinta: #332e2c;
+  --noite: #232218;
+  --areia: #eeeadc;
+  --espuma: #fffdf4;
+  --branco: #ffffff;
+  --fundo: var(--branco);
+  --superficie: var(--espuma);
+  --superficie-alt: var(--areia);
+  --texto: var(--tinta);
+  --texto-suave: #655c54;
+  --texto-acento: var(--ouro-700);
+  --acao: var(--tinta);
+  --sobre-acao: var(--ouro-300);
+  --borda: #d6d2c5;
+  --borda-forte: var(--tinta);
+  --foco: var(--ouro-500);
+  --mapa-agua: var(--espuma);
+  --mapa-terra: var(--areia);
+  --mapa-rua: var(--branco);
+  --rota-atleta: var(--tinta);
+  --rota-carro: #383839;
+  --erro: #9c2f16;
+  --sucesso: #1f5a73;
+}
+[data-theme="escuro"] {
+  --fundo: var(--noite);
+  --superficie: #302f22;
+  --superficie-alt: #3d3726;
+  --texto: var(--espuma);
+  --texto-suave: #cbc4b0;
+  --texto-acento: var(--ouro-300);
+  --acao: var(--ouro-300);
+  --sobre-acao: var(--noite);
+  --borda: #5c5440;
+  --borda-forte: var(--ouro-300);
+  --foco: var(--ouro-100);
+  --mapa-agua: var(--noite);
+  --mapa-terra: #3d3726;
+  --mapa-rua: #5c5440;
+  --rota-atleta: var(--ouro-300);
+  --rota-carro: var(--espuma);
+  --erro: #ff9b80;
+  --sucesso: #8cc9de;
+}
+:root {
+  --espaco-1: 4px;
+  --espaco-2: 8px;
+  --espaco-3: 12px;
+  --espaco-4: 16px;
+  --espaco-6: 24px;
+  --espaco-8: 32px;
+  --espaco-12: 48px;
+  --espaco-16: 64px;
+  --raio-0: 0px;
+  --raio-2: 4px;
+  --raio-3: 6px;
+  --raio-total: 999px;
+  --traco-moldura: 2px;
+  --traco-rota: 8px;
+  --traco-carro: 6px;
+  --traco-guia: 1px;
+  --font-display: Anton, Impact, "Arial Narrow", sans-serif;
+  --font-texto: Inter, system-ui, Arial, sans-serif;
+}
+.capa{font-family:var(--font-display);font-size:72px;line-height:1.1;font-weight:400;letter-spacing:-0.02em}
+.manchete{font-family:var(--font-display);font-size:40px;line-height:1.2;font-weight:400;letter-spacing:-0.01em}
+.numeral{font-family:var(--font-display);font-size:24px;line-height:1;font-weight:400}
+.titulo{font-family:var(--font-texto);font-size:24px;line-height:30px;font-weight:700;letter-spacing:-0.01em}
+.subtitulo{font-family:var(--font-texto);font-size:18px;line-height:24px;font-weight:700}
+.corpo{font-family:var(--font-texto);font-size:16px;line-height:24px;font-weight:400}
+.rotulo{font-family:var(--font-texto);font-size:14px;line-height:20px;font-weight:600}
+.nota{font-family:var(--font-texto);font-size:13px;line-height:18px;font-weight:400}
+.bairro{font-family:var(--font-texto);font-size:16px;line-height:20px;font-weight:700;font-style:italic}

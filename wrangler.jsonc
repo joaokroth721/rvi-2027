@@ -3,6 +3,7 @@
   "$schema": "https://unpkg.com/wrangler/config-schema.json",
   "name": "volta-a-ilha",
   "main": "app/cloudflare.js",
+  "workers_dev": true,
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat"],
   "build": { "command": "node app/montar.js" },

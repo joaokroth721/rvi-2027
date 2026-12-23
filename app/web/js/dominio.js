@@ -20,7 +20,8 @@ export const CATEGORIAS = [
 ];
 export const categoria = (id) => CATEGORIAS.find((c) => c.id === id);
 
-export const NIVEIS = { 1: '1ª opção', 2: '2ª opção', 3: '3ª opção', 4: 'Topo correr' };
+export const NIVEIS = { 1: '1ª opção', 2: '2ª opção', 3: '3ª opção', 4: 'Topo correr', 5: 'Não quero correr' };
+export const RECUSA = 5;
 const LIMITE_MEMBROS = 20;
 
 export class ErroRegra extends Error {
@@ -86,14 +87,18 @@ export function aplicar(eq, autorId, acao, agora) {
     case 'interesse': {
       exigir(eq.fase === 'escolhas', 'As escolhas estão encerradas. Fale com o líder.', 409);
       trechoOk(acao.trecho);
-      exigir([0, 1, 2, 3, 4].includes(acao.nivel), 'Opção inválida.');
+      exigir([0, 1, 2, 3, 4, RECUSA].includes(acao.nivel), 'Opção inválida.');
       const meus = eq.interesses[autorId];
       // Cada opção numerada vale para um trecho só: a anterior vira "Topo correr".
       if (acao.nivel >= 1 && acao.nivel <= 3) {
         for (const i of Object.values(meus)) if (i.nivel === acao.nivel) i.nivel = 4;
       }
       if (acao.nivel === 0) delete meus[acao.trecho];
-      else meus[acao.trecho] = { nivel: acao.nivel, em: meus[acao.trecho]?.em ?? agora };
+      else {
+        const antes = meus[acao.trecho];
+        const mantem = antes && (antes.nivel === RECUSA) === (acao.nivel === RECUSA);
+        meus[acao.trecho] = { nivel: acao.nivel, em: mantem ? antes.em : agora };
+      }
       break;
     }
     case 'perfil': Object.assign(autor, dadosAtleta(acao, eq, autorId)); break;
@@ -153,10 +158,13 @@ export function visao(eq, membroId) {
   };
 }
 
-/** Quem quer o trecho, da opção mais forte para a mais fraca. */
+/** Quem prefere não correr o trecho. */
+export const recusas = (eq, n) => eq.membros.filter((m) => eq.interesses[m.id]?.[n]?.nivel === RECUSA);
+
+/** Quem quer o trecho, da opção mais forte para a mais fraca. Recusa não conta. */
 export function interessados(eq, n) {
   return eq.membros
-    .filter((m) => eq.interesses[m.id]?.[n])
+    .filter((m) => (eq.interesses[m.id]?.[n]?.nivel ?? RECUSA) !== RECUSA)
     .map((m) => ({ membro: m, ...eq.interesses[m.id][n] }))
     .sort((a, b) => a.nivel - b.nivel || a.em - b.em);
 }
@@ -190,7 +198,7 @@ export function sugerir(eq) {
       const km = meus.reduce((s, n) => s + TRECHOS[n - 1].km, 0);
       return abertos.map((t) => {
         const i = eq.interesses[m.id]?.[t.n];
-        if (!i) return 0;
+        if (!i || i.nivel === RECUSA) return 0;
         const colado = meus.some((n) => Math.abs(n - t.n) === 1);
         const ordem = interessados(eq, t.n).findIndex((x) => x.membro.id === m.id);
         return 1000 + PESO[i.nivel] - km * 0.3 - (colado ? 15 : 0) - ordem * 0.01;
@@ -260,6 +268,8 @@ export function conferir(eq, escala) {
     if (ns.length > m.maxTrechos) av.push({ texto: `${m.nome} tem ${ns.length} trechos e pediu no máximo ${m.maxTrechos}.` });
     const colados = ns.filter((n) => ns.includes(n + 1));
     if (colados.length) av.push({ texto: `${m.nome} corre sem descanso: ${colados.map((n) => `${n} e ${n + 1}`).join('; ')}.` });
+    const recusados = ns.filter((n) => eq.interesses[m.id]?.[n]?.nivel === RECUSA);
+    if (recusados.length) av.push({ texto: `${m.nome} não quer correr: ${recusados.length === 1 ? 'trecho' : 'trechos'} ${recusados.join(', ')}.` });
     const semInteresse = ns.filter((n) => !eq.interesses[m.id]?.[n]);
     if (semInteresse.length) av.push({ texto: `${m.nome} não marcou interesse: ${semInteresse.length === 1 ? 'trecho' : 'trechos'} ${semInteresse.join(', ')}.` });
   }

@@ -1,5 +1,5 @@
 import { KM_TOTAL, TRECHOS, destino, saida, trecho } from './percurso.js';
-import { CATEGORIAS, NIVEIS, categoria, conferir, emDisputa, interessados, pendente, tempoEstimado } from './dominio.js';
+import { CATEGORIAS, NIVEIS, RECUSA, categoria, conferir, emDisputa, interessados, pendente, recusas, tempoEstimado } from './dominio.js';
 import { acessos, aceitarConvite, apiEquipe, criar, verConvite } from './api.js';
 import { criarMapa } from './mapa.js';
 
@@ -160,7 +160,7 @@ function desenhar() {
 
   const emEscala = S.aba === 'escalacao', quem = S.atleta ?? eq.eu;
   const temEscala = Object.keys(escala()).length > 0;
-  const destaque = TRECHOS.map((t) => t.n).filter((n) => (temEscala && (emEscala || eq.fase === 'decisao') ? escala()[n]?.membro === quem : eq.interesses[quem]?.[n]));
+  const destaque = TRECHOS.map((t) => t.n).filter((n) => (temEscala && (emEscala || eq.fase === 'decisao') ? escala()[n]?.membro === quem : (eq.interesses[quem]?.[n]?.nivel ?? RECUSA) !== RECUSA));
   const abertos = emEscala && eq.lider && eq.fase === 'decisao' ? TRECHOS.map((t) => t.n).filter((n) => !escala()[n]) : [];
   S.mapa.atualizar({ sel: S.sel, destaque, abertos });
   const dono = quem === eq.eu ? 'seus trechos' : `trechos de ${nomeDe(quem)}`;
@@ -186,7 +186,7 @@ function vistaPercurso() {
     ? `<h2 class="titulo">${meusFinais.length ? `Você corre ${meusFinais.length === 1 ? 'o trecho' : 'os trechos'} ${meusFinais.join(', ')}` : 'Você não está em nenhum trecho'}</h2>
        <p>${meusFinais.length ? `${km(meusFinais.reduce((s, n) => s + trecho(n).km, 0))} no total. O líder aprovou a escalação.` : 'Fale com o líder da equipe.'}</p>`
     : eq.fase === 'escolhas'
-      ? `<h2 class="titulo">Onde você quer correr?</h2><p>Toque em um trecho no mapa ou na lista. Marque 1ª, 2ª e 3ª opção, e “Topo correr” em quantos quiser.</p>
+      ? `<h2 class="titulo">Onde você quer correr?</h2><p>Toque em um trecho no mapa ou na lista. Marque 1ª, 2ª e 3ª opção, “Topo correr” em quantos quiser e “Não quero correr” onde prefere ficar de fora.</p>
          ${minhas.length ? `<ul class="fichas">${minhas.map(([n, i]) => `<li><button class="ficha" data-a="trecho" data-v="${n}"><b>${NIVEIS[i.nivel]}</b> trecho ${n}</button></li>`).join('')}</ul>` : ''}`
       : `<h2 class="titulo">Escolhas encerradas</h2><p>${eq.lider ? 'Monte a escalação na aba Escalação e aprove.' : 'O líder está definindo quem corre cada trecho. A escalação aparece aqui quando for aprovada.'}</p>`;
   return `<div class="bloco">${topo}</div><ol class="lista">${TRECHOS.map((t) => `<li><button class="linha-trecho" data-a="trecho" data-v="${t.n}" data-k="t${t.n}">
@@ -205,15 +205,16 @@ function grafico(t) {
     <figcaption class="nota"><span>0 km</span><span>${alto >= 20 ? `Ponto mais alto: cerca de ${Math.round(alto / 10) * 10} m` : 'Praticamente plano'}</span><span>${km(t.km)}</span></figcaption></figure>`;
 }
 const opcoesAtleta = (n) => {
-  const lista = interessados(S.eq, n), ids = new Set(lista.map((i) => i.membro.id)), atual = escala()[n]?.membro;
+  const lista = interessados(S.eq, n), fora = recusas(S.eq, n), ids = new Set([...lista.map((i) => i.membro), ...fora].map((m) => m.id)), atual = escala()[n]?.membro;
   const op = (m, extra) => `<option value="${m.id}"${m.id === atual ? ' selected' : ''}>${esc(m.nome)}${extra}</option>`;
   return `<option value="">Sem corredor</option>${lista.length ? `<optgroup label="Marcaram interesse">${lista.map((i) => op(i.membro, ` (${NIVEIS[i.nivel]})`)).join('')}</optgroup>` : ''}
-    <optgroup label="${lista.length ? 'Outros atletas' : 'Atletas'}">${S.eq.membros.filter((m) => !ids.has(m.id)).map((m) => op(m, '')).join('')}</optgroup>`;
+    <optgroup label="${lista.length ? 'Outros atletas' : 'Atletas'}">${S.eq.membros.filter((m) => !ids.has(m.id)).map((m) => op(m, '')).join('')}</optgroup>
+    ${fora.length ? `<optgroup label="Não querem correr">${fora.map((m) => op(m, ' (não quer)')).join('')}</optgroup>` : ''}`;
 };
 const seletor = (n) => `<select data-c="atribuir" data-v="${n}" data-k="s${n}" aria-label="Quem corre o trecho ${n}">${opcoesAtleta(n)}</select>`;
 
 function vistaTrecho(n) {
-  const { eq } = S, t = trecho(n), lista = interessados(eq, n), escalado = nomeEscalado(n), decide = eq.lider && eq.fase === 'decisao';
+  const { eq } = S, t = trecho(n), lista = interessados(eq, n), fora = recusas(eq, n), escalado = nomeEscalado(n), decide = eq.lider && eq.fase === 'decisao';
   const onde = (nivel) => Object.entries(eq.interesses[eq.eu] ?? {}).find(([k, i]) => i.nivel === nivel && +k !== n)?.[0];
   const usados = [1, 2, 3].filter(onde).map((v) => `${NIVEIS[v]} está no trecho ${onde(v)}`);
   return `<article class="detalhe"><div class="detalhe__nav">
@@ -225,12 +226,13 @@ function vistaTrecho(n) {
     ${decide ? `<label class="campo decide"><span class="rotulo">Quem corre este trecho</span>${seletor(n)}</label>`
     : escalado ? `<p class="decide"><span class="rotulo">Quem corre</span> <b class="subtitulo">${esc(escalado)}</b></p>` : ''}
     ${eq.fase === 'escolhas' ? `<fieldset class="opcoes"><legend class="rotulo">Sua escolha</legend>
-      <div>${[1, 2, 3, 4].map((v) => `<button data-a="interesse" data-v="${v}" data-k="o${v}" aria-pressed="${meu(n) === v}">${NIVEIS[v]}</button>`).join('')}</div></fieldset>
+      <div>${[1, 2, 3, 4, RECUSA].map((v) => `<button data-a="interesse" data-v="${v}" data-k="o${v}" aria-pressed="${meu(n) === v}">${NIVEIS[v]}</button>`).join('')}</div></fieldset>
       <p class="nota">${meu(n) ? 'Toque de novo na opção marcada para retirar. ' : ''}${usados.length ? `${usados.join('; ')}. Se marcar aqui, lá vira “Topo correr”.` : ''}</p>` : ''}
     <section><h3 class="subtitulo">Quem quer correr</h3>${lista.length
     ? `${emDisputa(eq, n) ? `<p class="disputa">Disputa. ${eq.fase === 'escolhas' ? 'Conversem e ajustem as opções, ou o líder decide.' : 'A decisão é do líder.'}</p>` : ''}
        <ul class="quem">${lista.map((i) => `<li><span>${esc(i.membro.nome)}${i.membro.id === eq.eu ? ' (você)' : ''}</span><b>${NIVEIS[i.nivel]}</b></li>`).join('')}</ul>`
-    : '<p>Ninguém marcou este trecho ainda.</p>'}</section>
+    : '<p>Ninguém marcou interesse ainda.</p>'}
+      ${fora.length ? `<p class="fora"><b>${fora.length === 1 ? 'Não quer' : 'Não querem'} correr:</b> ${fora.map((m) => `${esc(m.nome)}${m.id === eq.eu ? ' (você)' : ''}`).join(', ')}</p>` : ''}</section>
     <section><h3 class="subtitulo">Altimetria</h3>${grafico(t)}</section>
     <section><h3 class="subtitulo">No percurso</h3><ul class="avisos">${t.avisos.map((a) => `<li>${icone(/Carro|Carros/.test(a) ? 'importante' : /Cuidado|16 anos|banana/.test(a) ? 'atencao' : 'sentido-em-frente')}<span>${a}</span></li>`).join('')}</ul>
       ${destino(n).fecha ? `<p class="nota">${n === 19 ? 'O portal de chegada' : `O posto ${n + 1}`} fecha às ${destino(n).fecha}.</p>` : ''}</section></article>`;
@@ -243,9 +245,9 @@ function vistaEscalacao() {
     return `<div class="bloco"><h2 class="titulo">Escalação aprovada</h2><p>Versão ${eq.aprovada.numero}, ${new Date(eq.aprovada.em).toLocaleDateString('pt-BR')}.</p></div>${tabela(false)}`;
   }
   if (eq.fase === 'escolhas') {
-    const sem = eq.membros.filter((m) => !Object.keys(eq.interesses[m.id]).length);
+    const sem = eq.membros.filter((m) => !Object.values(eq.interesses[m.id]).some((i) => i.nivel !== RECUSA));
     return `<div class="bloco"><h2 class="titulo">Atletas estão escolhendo</h2>
-      <p>${sem.length ? `Falta marcar: ${sem.map((m) => esc(m.nome)).join(', ')}.` : 'Todos já marcaram pelo menos um trecho.'} Quando encerrar, ninguém muda as opções e você monta a escalação.</p>
+      <p>${sem.length ? `Falta marcar onde quer correr: ${sem.map((m) => esc(m.nome)).join(', ')}.` : 'Todos já marcaram onde querem correr.'} Quando encerrar, ninguém muda as opções e você monta a escalação.</p>
       ${eq.aprovada ? `<p>A versão ${eq.aprovada.numero} continua valendo até você aprovar outra.</p>` : ''}
       <button class="vi-botao" data-a="fase" data-v="decisao" data-k="fase">Encerrar escolhas</button></div>${disputas()}${semInteresse()}`;
   }
@@ -304,9 +306,9 @@ function vistaEquipe() {
     <div class="bloco"><h2 class="titulo">${plural(eq.membros.length, 'atleta', 'atletas')}</h2><p>${cat.nome}: ${cat.min === cat.max ? cat.min : `de ${cat.min} a ${cat.max}`} atletas. Toque em um nome para ver os trechos no mapa.</p>
       ${eq.lider ? '<button class="vi-botao vi-botao--secundario" data-a="editarEquipe" data-k="editarEquipe">Editar equipe</button>' : ''}</div>
     <ul class="lista">${eq.membros.map((m) => {
-    const n = Object.keys(eq.interesses[m.id]).length;
+    const niveis = Object.values(eq.interesses[m.id]).map((i) => i.nivel), nao = niveis.filter((v) => v === RECUSA).length, n = niveis.length - nao;
     return `<li class="atleta"><button class="linha-trecho" data-a="atleta" data-v="${m.id}" data-k="m${m.id}" aria-pressed="${S.atleta === m.id}"><span class="linha-trecho__meio"><b>${esc(m.nome)}${m.id === eq.eu ? ' (você)' : ''}${m.id === eq.liderId ? ' · Líder' : ''}</b>
-      <small class="nota">${n ? `${plural(n, 'trecho marcado', 'trechos marcados')}` : 'Ainda não marcou trechos'} · corre até ${m.maxTrechos}${m.ritmo ? ` · ${relogio(m.ritmo)}/km` : ''}</small></span></button>
+      <small class="nota">${n ? `${plural(n, 'trecho marcado', 'trechos marcados')}` : 'Ainda não marcou onde quer correr'}${nao ? ` · não quer ${nao}` : ''} · corre até ${m.maxTrechos}${m.ritmo ? ` · ${relogio(m.ritmo)}/km` : ''}</small></span></button>
       ${eq.lider && m.id !== eq.eu ? `<button class="mais" data-a="membro" data-v="${m.id}" data-k="g${m.id}" aria-label="Gerenciar ${esc(m.nome)}">Gerenciar</button>` : ''}</li>`;
   }).join('')}</ul>`;
 }

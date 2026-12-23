@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { TRECHOS, KM_TOTAL, POSTOS } from '../web/js/percurso.js';
-import { aplicar, casar, conferir, criarEquipe, emDisputa, entrar, pendente, sugerir, visao } from '../web/js/dominio.js';
+import { aplicar, casar, conferir, criarEquipe, emDisputa, entrar, interessados, pendente, recusas, sugerir, visao } from '../web/js/dominio.js';
 
 let relogio = 1;
 function equipe(n = 3, maxTrechos = 2) {
@@ -61,6 +61,21 @@ test('sugestão respeita limite, interesse e decisões do líder', () => {
   assert.deepEqual(de(c), ['10']);
   assert.equal(de(a).length, 2);
   assert.equal(de(b).length, 0);
+});
+
+test('recusa não é interesse, não gera disputa e nunca entra na sugestão', () => {
+  const { eq, ids: [a, b], faz } = equipe(2, 5);
+  faz(...quer(a, 16, 5)); faz(...quer(b, 16, 1));
+  assert.equal(interessados(eq, 16).length, 1);
+  assert.deepEqual(recusas(eq, 16).map((m) => m.id), [a]);
+  assert.equal(emDisputa(eq, 16), false);
+  faz(...quer(b, 16, 5)); faz(...quer(b, 2, 1));
+  const s = sugerir(eq);
+  assert.equal(s[16], undefined);
+  assert.equal(s[2].membro, b);
+  faz(a, { tipo: 'fase', fase: 'decisao' });
+  faz(a, { tipo: 'atribuir', trecho: 16, membro: b });
+  assert.ok(conferir(eq, eq.rascunho).some((x) => /Atleta 1 não quer correr: trecho 16/.test(x.texto)));
 });
 
 test('só o líder decide, e só aprova com tudo definido', () => {

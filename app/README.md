@@ -15,7 +15,7 @@ Abra `http://localhost:3000`. Para experimentar com uma equipe fictícia, abra `
 ## Como a equipe decide
 
 1. **Convite.** O líder cria a equipe e envia o link. Quem abre informa o nome, o ritmo (opcional) e quantos trechos aceita correr.
-2. **Escolhas.** Cada atleta marca uma 1ª, uma 2ª e uma 3ª opção, e “Topo correr” em quantos trechos quiser. Todos veem quem quer o quê. Há **disputa** quando duas ou mais pessoas têm o mesmo trecho entre a 1ª e a 3ª opção.
+2. **Escolhas.** Cada atleta marca uma 1ª, uma 2ª e uma 3ª opção, “Topo correr” em quantos trechos quiser e “Não quero correr” onde prefere ficar de fora. Todos veem quem quer o quê. Há **disputa** quando duas ou mais pessoas têm o mesmo trecho entre a 1ª e a 3ª opção.
 3. **Decisão.** O líder encerra as escolhas e gera uma sugestão. Ele pode trocar qualquer trecho, e só ele vê o rascunho.
 4. **Aprovação.** A escalação só vale quando o líder aprova, com os 19 trechos definidos. Ele pode mudar depois, mas a equipe continua vendo a última versão aprovada até ele aprovar outra.
 
@@ -26,7 +26,7 @@ Abra `http://localhost:3000`. Para experimentar com uma equipe fictícia, abra `
 - A partir do segundo trecho, pesa a favor quem corre menos quilômetros e quem não emendaria dois trechos.
 - Se tudo empatar, fica com quem marcou primeiro.
 - O limite de trechos de cada atleta e as decisões do líder são respeitados.
-- Ninguém é escalado onde não marcou interesse: o trecho fica aberto para o líder.
+- Ninguém é escalado onde marcou “Não quero correr” ou não marcou interesse: o trecho fica aberto para o líder. Se ele escalar alguém que não quer aquele trecho, o app avisa.
 
 A lógica está em `web/js/dominio.js`, usada tanto pelo servidor quanto pela demonstração.
 
